@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tarefas semanais da Casa</title>
+
+  <!-- iPhone app-like -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#1e293b;
+      --card:#020617;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --accent:#38bdf8;
+      --danger:#ef4444;
+      --radius:14px;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .appbar{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      box-shadow: var(--shadow);
+    }
+    .appbar h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .appbar p{
+      margin:4px 0 0;
+      font-size:12px;
+      opacity:.95;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      padding: 12px 16px;
+      align-items:center;
+      justify-content: space-between;
+    }
+    .pill{
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      white-space: nowrap;
+    }
+    .btn{
+      border:none;
+      background: var(--danger);
+      color:#fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      cursor:pointer;
+    }
+    .btn:active{transform: scale(.98)}
+    .tabs{
+      display:flex;
+      gap:8px;
+      padding: 0 12px 10px;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--text);
+      font-size: 13px;
+      cursor:pointer;
+    }
+    .tab.active{
+      background: rgba(56,189,248,.18);
+      border-color: rgba(56,189,248,.45);
+      color: #dff4ff;
+    }
+    .pages{
+      display:flex;
+      overflow-x:auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 12px 18px;
+      gap: 12px;
+      scrollbar-width:none;
+    }
+    .pages::-webkit-scrollbar{display:none}
+    .page{
+      scroll-snap-align: start;
+      flex: 0 0 100%;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 62vh;
+    }
+    .dayTitle{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap:10px;
+      margin-bottom: 12px;
+    }
+    .dayTitle h2{
+      margin:0;
+      font-size: 16px;
+      color: var(--accent);
+    }
+    .dayTitle small{ color: var(--muted); }
+    .task{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap:12px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.25);
+    }
+    .task.done{
+      opacity:.55;
+      text-decoration: line-through;
+    }
+    .taskMain{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .taskTitle{
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .badge{
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color:#06101a;
+    }
+    .badge.Maria{ background:#f472b6; }
+    .badge.Vinicius{ background:#38bdf8; }
+    .check{
+      transform: scale(1.25);
+      margin-top: 2px;
+      cursor:pointer;
+    }
+    @media (min-width: 900px){
+      .tabs, .pages{ display:none; }
+      .grid{
+        display:grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 14px;
+        padding: 0 16px 18px;
+      }
+      .col{
+        background: var(--panel);
+        border-radius: var(--radius);
+        padding: 12px;
+        box-shadow: var(--shadow);
+        min-height: 360px;
+      }
+      .col h2{
+        margin: 0 0 12px;
+        text-align:center;
+        color: var(--accent);
+        font-size: 15px;
+      }
+      .task{ margin-bottom: 10px; }
+    }
+    .footer{
+      padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+      text-align:center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="appbar">
+    <h1>🏠 Tarefas semanais da Casa</h1>
+    <p>Toque para marcar • Arraste para trocar o dia</p>
+  </div>
+
+  <div class="actions">
+    <div class="pill" id="progressPill">✅ 0/0 concluídas</div>
+    <button class="btn" onclick="resetar()">🔄 Resetar</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="pages" id="pages"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="footer">Feito para organização familiar 💙</div>
+
+<script>
+/* ======= DADOS (conforme sua planilha/imagem) ======= */
+const dados = {
+  "Segunda": [
+    ["Ração meninos", "Maria"],
+    ["Lixo", "Vinicius"],
+    ["Aspirar/varrer", "Maria"],
+    ["Ração meninos", "Maria"],
+    ["Ração meninos", "Vinicius"]
+  ],
+  "Terça": [
+    ["Ração meninos", "Vinicius"],
+    ["Lixo reciclável", "Vinicius"],
+    ["Lavar calçada", "Maria"],
+    ["Ração meninos", "Maria"],
+    ["Ração meninos", "Vinicius"]
+  ],
+  "Quarta": [
+    ["Ração meninos", "Vinicius"],
+    ["Lixo", "Vinicius"],
+    ["Aspirar/varrer", "Vinicius"],
+    ["Fazer comida", "Maria"],
+    ["Ração meninos", "Maria"],
+    ["Ração meninos", "Vinicius"]
+  ],
+  "Quinta": [
+    ["Ração meninos", "Maria"],
+    ["Lavar roupa + Pano de prato", "Maria"],
+    ["Lavar calçada", "Maria"],
+    ["Ração meninos", "Maria"],
+    ["Mercado", "Vinicius"],
+    ["Ração meninos", "Vinicius"]
+  ],
+  "Sexta": [
+    ["Ração meninos", "Vinicius"],
+    ["Lixo", "Vinicius"],
+    ["Limpar banheiro", "Maria"],
+    ["Lavar toalhas + Lençol", "Vinicius"],
+    ["Ração meninos", "Vinicius"],
+    ["Limpar a casa", "Vinicius"]
+  ],
+  "Sábado": [
+    ["Ração meninos", "Vinicius"],
+    ["Fazer comida", "Maria"],
+    ["Lavar calçada", "Vinicius"],
+    ["Ração meninos", "Vinicius"]
+  ],
+  "Domingo": [
+    ["Ração meninos", "Vinicius"],
+    ["Fazer comida", "Maria"],
+    ["Ração meninos", "Vinicius"],
+    ["Ração meninos", "Vinicius"]
+  ]
+};
+
+const STORAGE_KEY = "tarefas-casa-v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+const dias = Object.keys(dados);
+
+const tabs = document.getElementById("tabs");
+const pages = document.getElementById("pages");
+const grid  = document.getElementById("grid");
+
+function taskId(dia, idx){ return `${dia}__${idx}`; }
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[s]));
+}
+function escapeClass(str){
+  const s = String(str || "").trim();
+  return (s === "Maria" || s === "Vinicius") ? s : "";
+}
+
+function makeTaskHTML(dia, tarefa, resp, idx){
+  const id = taskId(dia, idx);
+  const checked = !!state[id];
+  return `
+    <div class="task ${checked ? "done":""}" data-id="${id}">
+      <div class="taskMain">
+        <div class="taskTitle">${escapeHtml(tarefa)}</div>
+        <div class="badge ${escapeClass(resp)}">${escapeHtml(resp)}</div>
+      </div>
+      <input class="check" type="checkbox" ${checked ? "checked":""} aria-label="Concluir tarefa">
+    </div>
+  `;
+}
+
+function buildMobile(){
+  tabs.innerHTML = "";
+  pages.innerHTML = "";
+
+  dias.forEach((dia, i) => {
+    const t = document.createElement("button");
+    t.className = "tab" + (i===0 ? " active":"");
+    t.textContent = dia;
+    t.onclick = () => scrollToDay(i);
+    tabs.appendChild(t);
+
+    const page = document.createElement("section");
+    page.className = "page";
+    page.innerHTML = `
+      <div class="dayTitle">
+        <h2>${dia}</h2>
+        <small>Arraste ⇆</small>
+      </div>
+      ${dados[dia].map((x, idx) => makeTaskHTML(dia, x[0], x[1], idx)).join("")}
+    `;
+    pages.appendChild(page);
+  });
+
+  pages.querySelectorAll(".task .check").forEach(chk => {
+    chk.addEventListener("change", (e) => {
+      const task = e.target.closest(".task");
+      const id = task.dataset.id;
+      state[id] = e.target.checked;
+      if(!e.target.checked) delete state[id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      task.classList.toggle("done", e.target.checked);
+      updateProgress();
+    });
+  });
+
+  pages.addEventListener("scroll", () => {
+    const i = Math.round(pages.scrollLeft / pages.clientWidth);
+    setActiveTab(i);
+  }, { passive:true });
+}
+
+function buildDesktop(){
+  grid.innerHTML = "";
+  dias.forEach(dia => {
+    const col = document.createElement("div");
+    col.className = "col";
+    col.innerHTML = `<h2>${dia}</h2>` +
+      dados[dia].map((x, idx) => makeTaskHTML(dia, x[0], x[1], idx)).join("");
+    grid.appendChild(col);
+  });
+
+  grid.querySelectorAll(".task .check").forEach(chk => {
+    chk.addEventListener("change", (e) => {
+      const task = e.target.closest(".task");
+      const id = task.dataset.id;
+      state[id] = e.target.checked;
+      if(!e.target.checked) delete state[id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      task.classList.toggle("done", e.target.checked);
+      updateProgress();
+    });
+  });
+}
+
+function setActiveTab(index){
+  [...tabs.children].forEach((b, i) => b.classList.toggle("active", i===index));
+}
+function scrollToDay(index){
+  const w = pages.clientWidth;
+  pages.scrollTo({ left: index * w, behavior: "smooth" });
+  setActiveTab(index);
+}
+function updateProgress(){
+  let total = 0, done = 0;
+  dias.forEach(dia => {
+    dados[dia].forEach((_, idx) => {
+      total++;
+      if(state[taskId(dia, idx)]) done++;
+    });
+  });
+  document.getElementById("progressPill").textContent = `✅ ${done}/${total} concluídas`;
+}
+function resetar(){
+  if(confirm("Resetar todas as marcações da semana?")){
+    state = {};
+    localStorage.removeItem(STORAGE_KEY);
+    buildMobile();
+    buildDesktop();
+    updateProgress();
+  }
+}
+
+buildMobile();
+buildDesktop();
+updateProgress();
+
+// PWA service worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
